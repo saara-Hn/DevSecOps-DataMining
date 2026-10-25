@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 
 data_folder = Path("data")
-dataset_path = data_folder / "KC1.csv"
+dataset_path = data_folder / "kc1.csv"
 
 if not dataset_path.exists():
     print("Erreur : le fichier data/KC1.csv est introuvable.")
