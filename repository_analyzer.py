@@ -1,15 +1,16 @@
 
+import argparse
 import json
-import sys
 from pathlib import Path
 
 import lizard
 
-ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parent
 
 IGNORED_DIRS = {
     ".git", ".venv", "venv", "node_modules",
     "__pycache__", "dist", "build", ".idea",
+    ".next", "coverage",
 }
 
 SUPPORTED_EXTENSIONS = {
@@ -31,19 +32,16 @@ def find_source_files(root):
         if any(part in IGNORED_DIRS for part in relative_parts):
             continue
 
-        if path.suffix.lower() not in SUPPORTED_EXTENSIONS:
-            continue
-
-        files.append(path)
+        if path.suffix.lower() in SUPPORTED_EXTENSIONS:
+            files.append(path)
 
     return sorted(files)
 
 
-def analyze_repository():
-    source_files = find_source_files(ROOT)
+def analyze_repository(root):
     results = []
 
-    for path in source_files:
+    for path in find_source_files(root):
         try:
             info = lizard.analyze_file(str(path))
 
@@ -62,7 +60,7 @@ def analyze_repository():
             ]
 
             results.append({
-                "file": str(path.relative_to(ROOT)),
+                "file": str(path.relative_to(root)),
                 "language_extension": path.suffix.lower(),
                 "nloc": info.nloc,
                 "function_count": len(functions),
@@ -73,38 +71,114 @@ def analyze_repository():
 
         except Exception as error:
             results.append({
-                "file": str(path.relative_to(ROOT)),
+                "file": str(path.relative_to(root)),
                 "error": str(error),
             })
 
-    report = {
-        "repository": ROOT.name,
-        "files_found": len(source_files),
+    
+    total_nloc = sum(
+        item.get("nloc", 0)
+        for item in results
+        if "error" not in item
+    )
+
+    total_functions = sum(
+        item.get("function_count", 0)
+        for item in results
+        if "error" not in item
+    )
+
+    complexities = [
+        function["cyclomatic_complexity"]
+        for item in results
+        if "error" not in item
+        for function in item.get("functions", [])
+    ]
+
+    high_complexity_functions = [
+        {
+            "file": item["file"],
+            "function": function["name"],
+            "complexity": function["cyclomatic_complexity"],
+            "start_line": function["start_line"],
+        }
+        for item in results
+        if "error" not in item
+        for function in item.get("functions", [])
+        if function["cyclomatic_complexity"] >= 10
+    ]
+
+    summary = {
+        "files_analyzed": sum(
+            1 for item in results if "error" not in item
+        ),
+        "files_with_errors": sum(
+            1 for item in results if "error" in item
+        ),
+        "total_nloc": total_nloc,
+        "total_functions": total_functions,
+        "average_cyclomatic_complexity": (
+            round(sum(complexities) / len(complexities), 2)
+            if complexities else 0
+        ),
+        "high_complexity_functions": high_complexity_functions,
+    }
+
+    return {
+        "repository": root.name,
+        "repository_path": str(root),
+        "files_found": len(results),
         "metrics_tool": "Lizard",
+        "summary": summary,
         "files": results,
         "note": (
-            "These are code metrics, not necessarily the "
-            "21 features expected by the KC1 Random Forest."
+            "These are code-quality indicators, not security findings. "
+            "Lizard metrics are not equivalent to the 21 KC1 features "
+            "required by the Random Forest model."
         ),
     }
 
-    output = ROOT / "reports" / "repository_analysis.json"
-    output.parent.mkdir(parents=True, exist_ok=True)
 
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Analyse les metriques du code source."
+    )
+    parser.add_argument(
+        "repository",
+        nargs="?",
+        default=str(PROJECT_ROOT),
+        help="Chemin du repository a analyser.",
+    )
+    args = parser.parse_args()
+
+    root = Path(args.repository).resolve()
+
+    if not root.is_dir():
+        parser.error(f"Dossier introuvable : {root}")
+
+    report = analyze_repository(root)
+
+    output = PROJECT_ROOT / "reports" / "repository_analysis.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
         json.dumps(report, indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
 
-    print(f"Fichiers analyses : {len(source_files)}")
+    print(f"Repository analyse : {root}")
+    print(f"Fichiers analyses : {report['files_found']}")
     print(f"Rapport detaille : {output}")
 
-    for item in results:
-        print(
-            f"- {item['file']}: "
-            f"{item.get('function_count', 0)} fonctions"
-        )
+    for item in report["files"]:
+        if "error" in item:
+            print(f"- {item['file']}: ERREUR - {item['error']}")
+        else:
+            print(
+                f"- {item['file']}: "
+                f"{item['function_count']} fonctions"
+            )
 
 
 if __name__ == "__main__":
-    analyze_repository()
+    main()

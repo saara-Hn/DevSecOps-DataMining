@@ -1,9 +1,9 @@
-data/*.csv
-data/*.arff
-models/*.joblib
-models/*.pkl
 .venv/
 __pycache__/
 *.pyc
 .env
-models/*.png
+data/*.csv
+data/*.arff
+models/*.joblib
+models/*.pkl
+.ipynb_checkpoints/

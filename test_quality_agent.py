@@ -41,9 +41,10 @@ def check_result(result, index):
         f"Exemple {index}: probabilité hors intervalle [0, 1]."
     )
 
-    assert result["label"] in {"defect_prone", "not_defect_prone"}, (
-        f"Exemple {index}: label inattendu."
-    )
+    assert result["label"] in {
+        "defect_prone",
+        "not_defect_prone",
+    }, f"Exemple {index}: label inattendu."
 
     expected_label = (
         "defect_prone"
@@ -57,7 +58,7 @@ def check_result(result, index):
 
 
 def main():
-    # Charger le dataset
+    # 1. Charger le dataset
     df = pd.read_csv(DATA_PATH)
 
     features = [
@@ -65,19 +66,22 @@ def main():
         if column != TARGET
     ]
 
+    # 2. Initialiser l'agent
     agent = QualityAgent()
 
-        # Sélectionner des exemples des deux classes
+    # 3. Sélectionner des exemples des deux classes
     indices = []
 
     for label in [False, True]:
-     class_indices = df.index[df[TARGET] == label].tolist()
-     indices.extend(class_indices[:3])
+        class_indices = df.index[df[TARGET] == label].tolist()
+        indices.extend(class_indices[:3])
 
     indices = sorted(indices)
+
     print("=== Tests de Quality Agent ===")
     print(f"Nombre d'exemples à tester : {len(indices)}\n")
 
+    # 4. Tester les prédictions
     for index in indices:
         sample = df.iloc[index][features].to_dict()
 
@@ -96,7 +100,7 @@ def main():
         )
         print("  Résultat    : OK\n")
 
-    # Tester une entrée incomplète
+    # 5. Tester une entrée incomplète
     print("=== Test d'une entrée incomplète ===")
 
     sample = df.iloc[0][features].to_dict()
@@ -113,7 +117,7 @@ def main():
             "L'agent aurait dû refuser une entrée incomplète."
         )
 
-    # Tester une valeur non numérique
+    # 6. Tester une valeur non numérique
     print("\n=== Test d'une valeur invalide ===")
 
     sample = df.iloc[0][features].to_dict()
