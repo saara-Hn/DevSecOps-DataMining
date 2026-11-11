@@ -1,7 +1,23 @@
 {
   "repository": "DevSecOps-DataMining",
-  "files_found": 5,
+  "repository_path": "C:\\Users\\Admin\\Desktop\\PROJETS\\DevSecOps-DataMining",
+  "files_found": 6,
   "metrics_tool": "Lizard",
+  "summary": {
+    "files_analyzed": 6,
+    "files_with_errors": 0,
+    "total_nloc": 512,
+    "total_functions": 10,
+    "average_cyclomatic_complexity": 5.0,
+    "high_complexity_functions": [
+      {
+        "file": "repository_analyzer.py",
+        "function": "analyze_repository",
+        "complexity": 20,
+        "start_line": 41
+      }
+    ]
+  },
   "files": [
     {
       "file": "agents\\quality_agent.py",
@@ -22,7 +38,7 @@
         {
           "name": "analyze",
           "start_line": 32,
-          "end_line": 74,
+          "end_line": 75,
           "nloc": 33,
           "cyclomatic_complexity": 6,
           "parameter_count": 2,
@@ -41,50 +57,59 @@
     {
       "file": "repository_analyzer.py",
       "language_extension": ".py",
-      "nloc": 84,
-      "function_count": 2,
-      "average_cyclomatic_complexity": 5.5,
+      "nloc": 148,
+      "function_count": 3,
+      "average_cyclomatic_complexity": 10.0,
       "functions": [
         {
           "name": "find_source_files",
-          "start_line": 22,
-          "end_line": 39,
-          "nloc": 12,
+          "start_line": 23,
+          "end_line": 38,
+          "nloc": 11,
           "cyclomatic_complexity": 6,
           "parameter_count": 1,
-          "token_count": 75
+          "token_count": 73
         },
         {
           "name": "analyze_repository",
-          "start_line": 42,
-          "end_line": 106,
-          "nloc": 56,
-          "cyclomatic_complexity": 5,
+          "start_line": 41,
+          "end_line": 139,
+          "nloc": 88,
+          "cyclomatic_complexity": 20,
+          "parameter_count": 1,
+          "token_count": 415
+        },
+        {
+          "name": "main",
+          "start_line": 143,
+          "end_line": 180,
+          "nloc": 32,
+          "cyclomatic_complexity": 4,
           "parameter_count": 0,
-          "token_count": 286
+          "token_count": 188
         }
       ]
     },
     {
       "file": "test_quality_agent.py",
       "language_extension": ".py",
-      "nloc": 97,
+      "nloc": 98,
       "function_count": 2,
       "average_cyclomatic_complexity": 4.5,
       "functions": [
         {
           "name": "check_result",
           "start_line": 10,
-          "end_line": 56,
-          "nloc": 36,
+          "end_line": 57,
+          "nloc": 37,
           "cyclomatic_complexity": 2,
           "parameter_count": 2,
-          "token_count": 157
+          "token_count": 156
         },
         {
           "name": "main",
-          "start_line": 59,
-          "end_line": 132,
+          "start_line": 60,
+          "end_line": 136,
           "nloc": 54,
           "cyclomatic_complexity": 7,
           "parameter_count": 0,
@@ -93,13 +118,49 @@
       ]
     },
     {
+      "file": "test_repository_analyzer.py",
+      "language_extension": ".py",
+      "nloc": 54,
+      "function_count": 3,
+      "average_cyclomatic_complexity": 1.0,
+      "functions": [
+        {
+          "name": "test_analyzes_python_files",
+          "start_line": 12,
+          "end_line": 32,
+          "nloc": 17,
+          "cyclomatic_complexity": 1,
+          "parameter_count": 1,
+          "token_count": 91
+        },
+        {
+          "name": "test_ignores_venv_directory",
+          "start_line": 34,
+          "end_line": 55,
+          "nloc": 18,
+          "cyclomatic_complexity": 1,
+          "parameter_count": 1,
+          "token_count": 96
+        },
+        {
+          "name": "test_report_is_json_serializable",
+          "start_line": 57,
+          "end_line": 70,
+          "nloc": 11,
+          "cyclomatic_complexity": 1,
+          "parameter_count": 1,
+          "token_count": 62
+        }
+      ]
+    },
+    {
       "file": "train_model.py",
       "language_extension": ".py",
-      "nloc": 77,
+      "nloc": 124,
       "function_count": 0,
       "average_cyclomatic_complexity": 0,
       "functions": []
     }
   ],
-  "note": "These are code metrics, not necessarily the 21 features expected by the KC1 Random Forest."
+  "note": "These are code-quality indicators, not security findings. Lizard metrics are not equivalent to the 21 KC1 features required by the Random Forest model."
 }

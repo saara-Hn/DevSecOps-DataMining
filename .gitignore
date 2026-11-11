@@ -7,3 +7,12 @@ data/*.arff
 models/*.joblib
 models/*.pkl
 .ipynb_checkpoints/
+# IDE
+.vscode/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.log
