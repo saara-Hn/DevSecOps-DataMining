@@ -4,23 +4,23 @@ This module implements the automated vulnerability detection security agent usin
 
 ---
 
-## 📁 Project Structure
+### 📂 Project Structure
 
-
+```text
 DevSecOps-DataMining/
 ├── agents/
 │   ├── __init__.py
 │   └── security_agent.py          # Core security analysis agent
 ├── data/
-│   └── diversevul_20230702.json   # [External] Training dataset (Download required)
+│   └── diversevul_20230702.json     # [External] Training dataset (Download required)
 ├── models/
-│   └── security_model/      # Fine-tuned model directory
+│   └── security_model/
 │       ├── config.json
-│       ├── model.safetensors      # [External] Model weights (Download required)
+│       ├── model.safetensors        # [External] Model weights (Download required)
 │       ├── tokenizer.json
 │       └── tokenizer_config.json
 ├── notebooks/
-│   └── security_training_pipeline 1.ipynb    # Model training & evaluation notebook
+│   └── security_training_pipeline 1.ipynb  # Model training & evaluation notebook
 ├── .gitignore
 ├── README.md
 ├── requirements.txt               # Project dependencies
@@ -28,7 +28,6 @@ DevSecOps-DataMining/
 ├── security_result.schema.json    # Output validation schema
 ├── test_security_agent.py         # Unit tests
 └── train_security_model.py        # Training script
-
 
 ---
 
