@@ -2,3 +2,21 @@ __pycache__/
 models/security_model/model.safetensors
 data/diversevul_20230702.json
 .venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+data/*.csv
+data/*.arff
+models/*.joblib
+models/*.pkl
+.ipynb_checkpoints/
+# IDE
+.vscode/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.log

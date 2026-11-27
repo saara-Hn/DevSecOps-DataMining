@@ -1,0 +1,67 @@
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Quality Agent Result",
+  "type": "object",
+  "required": [
+    "agent",
+    "status",
+    "analysis_tool",
+    "repository",
+    "quality_metrics",
+    "kc1_model_used"
+  ],
+  "properties": {
+    "agent": {
+      "const": "quality"
+    },
+    "status": {
+      "enum": ["completed", "partial", "failed"]
+    },
+    "analysis_tool": {
+      "const": "Lizard"
+    },
+    "repository": {
+      "type": "string"
+    },
+    "quality_metrics": {
+      "type": "object",
+      "required": [
+        "files_analyzed",
+        "files_with_errors",
+        "total_nloc",
+        "total_functions",
+        "average_cyclomatic_complexity"
+      ],
+      "properties": {
+        "files_analyzed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "files_with_errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_nloc": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_functions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "average_cyclomatic_complexity": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "high_complexity_functions": {
+      "type": "array"
+    },
+    "kc1_model_used": {
+      "type": "boolean",
+      "const": false
+    }
+  }
+}
