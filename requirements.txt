@@ -1,3 +1,10 @@
+torch
+transformers
+datasets
+pandas
+scikit-learn
+numpy
+requests
 pandas
 numpy
 scikit-learn

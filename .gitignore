@@ -1,3 +1,7 @@
+__pycache__/
+models/security_model/model.safetensors
+data/diversevul_20230702.json
+.venv/
 .venv/
 __pycache__/
 *.pyc
