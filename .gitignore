@@ -9,6 +9,7 @@ __pycache__/
 data/*.csv
 data/*.arff
 models/*.joblib
+!models/quality_random_forest.joblib
 models/*.pkl
 .ipynb_checkpoints/
 # IDE
