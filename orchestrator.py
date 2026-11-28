@@ -5,6 +5,7 @@ from pathlib import Path
 
 from agents.quality_agent import QualityAgent
 from agents.security_agent import SecurityAgent
+from agents.decision_agent import DecisionAgent
 
 
 # ============================================================
@@ -398,7 +399,11 @@ def run_pipeline(repository_path):
     )
 
     print("Agent 2 initialization attempted.")
+    print("\nInitializing Agent 3...")
 
+    decision_agent = DecisionAgent()
+
+    print("Agent 3 initialized.")
     # --------------------------------------------------------
     # Agent 1 - Quality Analysis
     # --------------------------------------------------------
@@ -464,6 +469,34 @@ def run_pipeline(repository_path):
                 {"error": str(error)}
             ]
         }
+            # --------------------------------------------------------
+    # Agent 3 - Decision Analysis
+    # --------------------------------------------------------
+
+    print("\n" + "=" * 60)
+    print("AGENT 3 - DECISION ANALYSIS")
+    print("=" * 60)
+
+    try:
+
+        decision_result = decision_agent.analyze(
+            quality_result,
+            security_result
+        )
+
+    except Exception as error:
+
+        print(f"\nAgent 3 error: {error}")
+
+        decision_result = {
+            "agent": "decision",
+            "status": "not_ready",
+            "decision": "NOT_READY",
+            "reason": str(error)
+        }
+
+    print(f"Agent 3 decision: {decision_result['decision']}")
+    print(f"Agent 3 status: {decision_result['status']}")
 
     # --------------------------------------------------------
     # Determine overall pipeline status
@@ -505,19 +538,21 @@ def run_pipeline(repository_path):
 
         "status": pipeline_status,
 
-        "agents": {
+      "agents": {
 
-            "quality": quality_result,
+    "quality": quality_result,
 
-            "security": security_result
+    "security": security_result,
 
-        },
+    "decision": decision_result
 
-        "note": (
-            "This result combines Agent 1 quality analysis "
-            "and Agent 2 security analysis. "
-            "Agent 3 decision-making is not executed yet."
-        )
+},
+"note": (
+    "This result combines Agent 1 quality analysis, "
+    "Agent 2 security analysis, and Agent 3 decision-making. "
+    "Decision may be NOT_READY when required probabilities "
+    "are unavailable."
+)
     }
 
     # --------------------------------------------------------
