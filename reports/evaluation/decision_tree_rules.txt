@@ -1,0 +1,22 @@
+|--- defect_probability <= 0.434
+|   |--- vulnerability_probability <= 0.906
+|   |   |--- defect_probability <= 0.395
+|   |   |   |--- weights: [99.000, 40.000] class: 0
+|   |   |--- defect_probability >  0.395
+|   |   |   |--- weights: [31.000, 4.000] class: 0
+|   |--- vulnerability_probability >  0.906
+|   |   |--- defect_probability <= 0.283
+|   |   |   |--- weights: [20.000, 5.000] class: 0
+|   |   |--- defect_probability >  0.283
+|   |   |   |--- weights: [15.000, 24.000] class: 1
+|--- defect_probability >  0.434
+|   |--- vulnerability_probability <= 0.914
+|   |   |--- vulnerability_probability <= 0.097
+|   |   |   |--- weights: [36.000, 16.000] class: 0
+|   |   |--- vulnerability_probability >  0.097
+|   |   |   |--- weights: [92.000, 100.000] class: 1
+|   |--- vulnerability_probability >  0.914
+|   |   |--- vulnerability_probability <= 0.973
+|   |   |   |--- weights: [100.000, 155.000] class: 1
+|   |   |--- vulnerability_probability >  0.973
+|   |   |   |--- weights: [40.000, 106.000] class: 1

@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Security Agent Result",
+  "type": "object",
+  "required": [
+    "agent",
+    "status",
+    "repository",
+    "model",
+    "vulnerable",
+    "vulnerability_probability",
+    "metrics",
+    "functions",
+    "unsupported_files",
+    "errors"
+  ],
+  "properties": {
+    "agent": {
+      "const": "security"
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "partial",
+        "failed"
+      ]
+    },
+    "repository": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "vulnerable": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "vulnerability_probability": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "metrics": {
+      "type": "object",
+      "required": [
+        "files_found",
+        "files_analyzed",
+        "files_with_errors",
+        "functions_analyzed",
+        "vulnerable_functions",
+        "unsupported_files"
+      ],
+      "properties": {
+        "files_found": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "files_analyzed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "files_with_errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "functions_analyzed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "vulnerable_functions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unsupported_files": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "functions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "file",
+          "function",
+          "start_line",
+          "end_line",
+          "vulnerability_probability",
+          "vulnerable",
+          "risk_level",
+          "windows_analyzed",
+          "dangerous_calls"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "function": {
+            "type": "string"
+          },
+          "start_line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "end_line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "vulnerability_probability": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "vulnerable": {
+            "type": "boolean"
+          },
+          "risk_level": {
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "windows_analyzed": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "dangerous_calls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "unsupported_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "file",
+          "error"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "vulnerability_probability": {
+            "type": "number"
+          },
+          "functions": {
+            "minItems": 1
+          },
+          "errors": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

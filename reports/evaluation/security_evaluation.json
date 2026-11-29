@@ -1,0 +1,18 @@
+{
+  "agent": "security",
+  "model": "CodeBERT",
+  "dataset": "DiverseVul",
+  "source": "notebooks/security_training_pipeline.ipynb (Google Colab)",
+  "records_read": 33416,
+  "class_counts_read": { "safe": 14471, "vulnerable": 18945 },
+  "training_samples": 4000,
+  "validation_samples": 500,
+  "testing_samples": 500,
+  "accuracy": 0.818,
+  "precision": 0.8768,
+  "recall": 0.74,
+  "f1_score": 0.8026,
+  "confusion_matrix": [[224, 26], [65, 185]],
+  "confusion_matrix_class_order": ["Sans vulnérabilité", "Avec vulnérabilité"],
+  "note": "Résultats Colab, classes équilibrées et découpage aléatoire. Le notebook n'a lu que 33 416 enregistrements ; ses effectifs correspondent exactement aux premières lignes du fichier, dont le code sûr ne couvre que 56 projets. Ces chiffres ne se généralisent pas : voir agents_on_unseen_functions dans decision_evaluation.json."
+}

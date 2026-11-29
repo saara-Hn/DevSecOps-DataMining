@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Decision Agent Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "agent", "status", "repository", "model", "decision", "reason",
+    "risk_probability", "deciding_function", "rules", "functions", "warnings"
+  ],
+  "properties": {
+    "agent": { "const": "decision" },
+    "status": { "enum": ["completed", "not_ready"] },
+    "repository": { "type": "string" },
+    "model": { "type": "string" },
+    "decision": { "enum": ["PASS", "REVIEW", "BLOCK", "NOT_READY"] },
+    "reason": { "type": "string" },
+    "risk_probability": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "deciding_function": {
+      "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/function" }]
+    },
+    "rules": { "type": "array", "items": { "type": "string" } },
+    "functions": { "type": "array", "items": { "$ref": "#/$defs/function" } },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  },
+  "if": { "properties": { "decision": { "const": "NOT_READY" } } },
+  "then": { "properties": { "status": { "const": "not_ready" } } },
+  "else": {
+    "properties": {
+      "status": { "const": "completed" },
+      "risk_probability": { "type": "number" },
+      "deciding_function": { "type": "object" },
+      "functions": { "minItems": 1 }
+    }
+  },
+  "$defs": {
+    "function": {
+      "type": "object",
+      "required": [
+        "file", "function", "start_line", "end_line", "risk_probability",
+        "tree_decision", "decision"
+      ],
+      "properties": {
+        "file": { "type": "string" },
+        "function": { "type": "string" },
+        "start_line": { "type": "integer", "minimum": 1 },
+        "end_line": { "type": "integer", "minimum": 1 },
+        "risk_probability": { "type": "number", "minimum": 0, "maximum": 1 },
+        "tree_decision": { "enum": ["PASS", "REVIEW", "BLOCK"] },
+        "decision": { "enum": ["PASS", "REVIEW", "BLOCK"] }
+      }
+    }
+  }
+}

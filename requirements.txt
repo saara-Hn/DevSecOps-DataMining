@@ -1,15 +1,9 @@
-torch
-transformers
-datasets
-pandas
-scikit-learn
-numpy
-requests
-pandas
-numpy
-scikit-learn
-joblib
-matplotlib
-seaborn
-jupyter
-lizard
+torch>=2.6
+transformers>=5.0
+pandas>=2.2
+numpy>=2.0
+scikit-learn==1.9.1  # version avec laquelle les modèles .joblib ont été enregistrés
+joblib>=1.4
+lizard>=1.17
+jsonschema>=4.20
+matplotlib>=3.9

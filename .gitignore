@@ -1,23 +1,32 @@
-__pycache__/
-models/security_model/model.safetensors
-data/diversevul_20230702.json
-.venv/
-.venv/
+# Python
 __pycache__/
 *.pyc
+.venv/
+venv/
 .env
-data/*.csv
+.ipynb_checkpoints/
+
+# Données volumineuses (DiverseVul : 737 Mo, quel que soit le suffixe du nom)
+data/diversevul*.json
 data/*.arff
+
+# Modèles : seuls les modèles légers sont versionnés
 models/*.joblib
 !models/quality_random_forest.joblib
+!models/decision_tree.joblib
 models/*.pkl
-.ipynb_checkpoints/
-# IDE
-.vscode/
+models/security_model/model.safetensors
 
-# Operating system
+# Résultats produits à chaque analyse
+reports/results/*.json
+
+# Caches d'entraînement
+training/cache/
+results/
+
+# IDE, système, divers
+.vscode/
 .DS_Store
 Thumbs.db
-
-# Temporary files
 *.log
+models/security_model_retrained/

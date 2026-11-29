@@ -1,0 +1,129 @@
+{
+  "agent": "decision",
+  "model": "DecisionTree",
+  "features": [
+    "defect_probability",
+    "vulnerability_probability"
+  ],
+  "parameters": {
+    "max_depth": 3,
+    "min_samples_leaf": 20,
+    "random_state": 42
+  },
+  "tolerated_errors": {
+    "vulnerable_functions_passed": 0.1,
+    "safe_functions_blocked": 0.15
+  },
+  "thresholds": {
+    "pass_below": 0.29,
+    "block_from": 0.65
+  },
+  "cross_validation_roc_auc": 0.6392,
+  "test": {
+    "functions": 717,
+    "projects": 105,
+    "roc_auc": 0.6772,
+    "quality_agent_auc": 0.666,
+    "security_agent_auc": 0.6852,
+    "tree_verdicts": {
+      "saines": {
+        "PASS": 123,
+        "REVIEW": 222,
+        "BLOCK": 22
+      },
+      "vulnerables": {
+        "PASS": 43,
+        "REVIEW": 240,
+        "BLOCK": 67
+      }
+    },
+    "final_verdicts_with_guard": {
+      "saines": {
+        "PASS": 121,
+        "REVIEW": 223,
+        "BLOCK": 23
+      },
+      "vulnerables": {
+        "PASS": 43,
+        "REVIEW": 234,
+        "BLOCK": 73
+      }
+    }
+  },
+  "guard_evidence": {
+    "review_functions_with_dangerous_call": 16,
+    "of_which_vulnerable": 13
+  },
+  "simulated_repositories": {
+    "1_fonctions": {
+      "depot_sain": {
+        "PASS": 0.331,
+        "REVIEW": 0.607,
+        "BLOCK": 0.063
+      },
+      "depot_avec_une_faille": {
+        "PASS": 0.128,
+        "REVIEW": 0.678,
+        "BLOCK": 0.194
+      }
+    },
+    "3_fonctions": {
+      "depot_sain": {
+        "PASS": 0.04,
+        "REVIEW": 0.797,
+        "BLOCK": 0.163
+      },
+      "depot_avec_une_faille": {
+        "PASS": 0.015,
+        "REVIEW": 0.7,
+        "BLOCK": 0.286
+      }
+    },
+    "5_fonctions": {
+      "depot_sain": {
+        "PASS": 0.004,
+        "REVIEW": 0.729,
+        "BLOCK": 0.267
+      },
+      "depot_avec_une_faille": {
+        "PASS": 0.001,
+        "REVIEW": 0.638,
+        "BLOCK": 0.361
+      }
+    },
+    "10_fonctions": {
+      "depot_sain": {
+        "PASS": 0.0,
+        "REVIEW": 0.53,
+        "BLOCK": 0.47
+      },
+      "depot_avec_une_faille": {
+        "PASS": 0.0,
+        "REVIEW": 0.456,
+        "BLOCK": 0.544
+      }
+    },
+    "20_fonctions": {
+      "depot_sain": {
+        "PASS": 0.0,
+        "REVIEW": 0.284,
+        "BLOCK": 0.716
+      },
+      "depot_avec_une_faille": {
+        "PASS": 0.0,
+        "REVIEW": 0.252,
+        "BLOCK": 0.748
+      }
+    }
+  },
+  "agents_on_unseen_functions": {
+    "functions": 1600,
+    "quality_auc_vs_vulnerability": 0.6477,
+    "security_auc": 0.6576,
+    "security_auc_first_window_only": 0.6313,
+    "security_recall": 0.8363,
+    "security_false_alarm_rate": 0.6225,
+    "code_length_auc": 0.7283
+  },
+  "note": "Fonctions équilibrées 50/50 ; DiverseVul en contient environ 5,7 % de vulnérables. Ces taux ne sont pas des fréquences de production."
+}

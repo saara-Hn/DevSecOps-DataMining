@@ -1,175 +1,97 @@
-
-import json
-from pathlib import Path
+"""Agent 1 : prédiction des défauts logiciels (Random Forest, NASA/KC1)."""
 
 import joblib
 import pandas as pd
 
-from repository_analyzer import (
-    analyze_repository as analyze_lizard_repository
-)
-
-# Chemin du projet
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-
-# Chemin vers le modele KC1
-MODEL_PATH = (
-    PROJECT_ROOT
-    / "models"
-    / "quality_random_forest.joblib"
-)
-
-# Chemin du resultat partage avec Agent 3
-QUALITY_RESULT_PATH = (
-    PROJECT_ROOT
-    / "reports"
-    / "quality_result.json"
-)
+from analysis.kc1_metrics import FEATURES
+from config import DEFECT_THRESHOLD, QUALITY_MODEL
 
 
 class QualityAgent:
-    """Agent d'analyse de la qualite logicielle."""
+    """Calcule une probabilité de défaut par fonction à partir des métriques KC1."""
 
-    def __init__(self, model_path=MODEL_PATH):
-        self.model = None
-        self.features = None
-        self.target = None
+    name = "quality"
 
-        # Le modele KC1 est facultatif pour l'analyse Lizard.
-        if Path(model_path).exists():
-            saved = joblib.load(model_path)
-
-            self.model = saved["model"]
-            self.features = saved["features"]
-            self.target = saved["target"]
-
-    def analyze(self, code_metrics):
-        """
-        Prediction KC1 uniquement.
-        code_metrics doit contenir les 21 features attendues.
-        """
-
-        if self.model is None:
+    def __init__(self, model_path=QUALITY_MODEL):
+        if not model_path.exists():
             raise FileNotFoundError(
-                "Modele KC1 introuvable. "
-                "Execute d'abord train_model.py."
+                f"Modèle introuvable : {model_path}. "
+                "Exécutez : python -m training.train_quality_model"
             )
+        saved = joblib.load(model_path)
+        self.model = saved["model"]
+        self.features = saved["features"]
 
-        missing = [
-            feature
-            for feature in self.features
-            if feature not in code_metrics
-        ]
+        if self.features != FEATURES:
+            raise ValueError("Les features du modèle ne correspondent pas à KC1.")
+        # Un seul processus suffit pour la prédiction et évite un surcoût.
+        self.model.n_jobs = 1
 
-        if missing:
-            raise ValueError(
-                f"Metriques KC1 manquantes : {missing}"
-            )
+    def predict(self, metrics_list):
+        """Retourne la probabilité de défaut de chaque dictionnaire de métriques."""
+        if not metrics_list:
+            return []
 
-        X = pd.DataFrame(
-            [[code_metrics[name] for name in self.features]],
-            columns=self.features
-        )
+        for metrics in metrics_list:
+            missing = [f for f in self.features if f not in metrics]
+            if missing:
+                raise ValueError(f"Métriques KC1 manquantes : {missing}")
 
-        prediction = bool(self.model.predict(X)[0])
+        frame = pd.DataFrame(metrics_list)[self.features].astype(float)
+        if frame.isna().any().any():
+            raise ValueError("Les métriques KC1 contiennent des valeurs manquantes.")
 
-        probabilities = self.model.predict_proba(X)[0]
-        classes = list(self.model.classes_)
+        column = list(self.model.classes_).index(True)
+        return self.model.predict_proba(frame)[:, column].tolist()
 
-        defect_probability = float(
-            probabilities[classes.index(True)]
-        )
+    def analyze(self, scan):
+        """Analyse un RepositoryScan et retourne un résultat conforme au contrat."""
+        functions = scan.functions
+        probabilities = self.predict([f.kc1_metrics for f in functions])
 
-        return {
-            "agent": "quality",
-            "analysis_tool": "RandomForest_KC1",
-            "prediction": prediction,
-            "label": (
-                "defect_prone"
-                if prediction
-                else "not_defect_prone"
-            ),
-            "defect_probability": round(
-                defect_probability, 4
-            ),
-            "model": "RandomForest",
-            "kc1_model_used": True
-        }
-
-    def analyze_repository(self, repository_path):
-        """
-        Analyse un repository avec Lizard.
-        Sauvegarde un resultat JSON compatible avec le contrat
-        partage avec Agent 3.
-        Le modele Random Forest KC1 n'est pas utilise ici.
-        """
-
-        root = Path(repository_path).resolve()
-
-        if not root.exists() or not root.is_dir():
-            raise ValueError(
-                f"Repository introuvable : {root}"
-            )
-
-        report = analyze_lizard_repository(root)
-        summary = report["summary"]
-
-        # Determiner le statut de l'analyse
-        if summary["files_analyzed"] == 0:
+        if not functions:
             status = "failed"
-        elif summary["files_with_errors"] > 0:
+        elif scan.errors:
             status = "partial"
         else:
             status = "completed"
 
-        # Format commun convenu pour Agent 3
-        quality_result = {
-            "agent": "quality",
-            "status": status,
-            "analysis_tool": "Lizard",
-            "repository": report["repository"],
-            "quality_metrics": {
-                "files_analyzed": summary["files_analyzed"],
-                "files_with_errors": summary["files_with_errors"],
-                "total_nloc": summary["total_nloc"],
-                "total_functions": summary["total_functions"],
-                "average_cyclomatic_complexity":
-                    summary["average_cyclomatic_complexity"]
-            },
-            "high_complexity_functions":
-                summary["high_complexity_functions"],
-            "kc1_model_used": False
-        }
+        complexities = [f.cyclomatic_complexity for f in functions]
+        rows = [
+            {
+                "file": f.file,
+                "function": f.name,
+                "start_line": f.start_line,
+                "end_line": f.end_line,
+                "defect_probability": round(p, 4),
+                "defect_prone": p >= DEFECT_THRESHOLD,
+                "cyclomatic_complexity": f.cyclomatic_complexity,
+                "metrics": {k: round(v, 4) for k, v in f.kc1_metrics.items()},
+            }
+            for f, p in zip(functions, probabilities)
+        ]
 
-        # Creer le dossier reports s'il n'existe pas
-        QUALITY_RESULT_PATH.parent.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-
-        # Sauvegarder le resultat partage
-        QUALITY_RESULT_PATH.write_text(
-            json.dumps(
-                quality_result,
-                indent=2,
-                ensure_ascii=False
-            ),
-            encoding="utf-8"
-        )
-
-        # Retourner aussi les anciennes informations
-        # pour conserver la compatibilite avec les tests existants.
         return {
-            **quality_result,
-            "summary": summary,
-            "files": report["files"],
-            "kc1_model": {
-                "used": False,
-                "reason": (
-                    "Lizard metrics are not compatible "
-                    "with the 21 KC1 features."
-                )
+            "agent": self.name,
+            "status": status,
+            "repository": scan.repository,
+            "model": "RandomForest (NASA KC1)",
+            # Probabilité de la fonction la plus risquée du dépôt.
+            "defect_probability": (
+                round(max(probabilities), 4) if probabilities else None
+            ),
+            "metrics": {
+                "files_found": scan.files_found,
+                "files_analyzed": scan.files_analyzed,
+                "files_with_errors": len(scan.errors),
+                "functions_analyzed": len(functions),
+                "defect_prone_functions": sum(r["defect_prone"] for r in rows),
+                "total_nloc": scan.total_nloc,
+                "average_cyclomatic_complexity": (
+                    round(sum(complexities) / len(complexities), 2)
+                    if complexities else 0
+                ),
             },
-            "note": report["note"],
-            "result_file": str(QUALITY_RESULT_PATH)
+            "functions": rows,
+            "errors": scan.errors,
         }

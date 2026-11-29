@@ -1,0 +1,52 @@
+{
+  "agent": "quality",
+  "model": "RandomForest",
+  "dataset": "kc1.csv",
+  "number_of_features": 21,
+  "confusion_matrix_class_order": [
+    "Sans défaut",
+    "Avec défaut"
+  ],
+  "duplicate_rows": 897,
+  "evaluation_all_rows": {
+    "samples": 2109,
+    "training_samples": 1687,
+    "testing_samples": 422,
+    "accuracy": 0.8223,
+    "precision": 0.439,
+    "recall": 0.5538,
+    "f1_score": 0.4898,
+    "roc_auc": 0.8258,
+    "confusion_matrix": [
+      [
+        311,
+        46
+      ],
+      [
+        29,
+        36
+      ]
+    ]
+  },
+  "evaluation_without_duplicates": {
+    "samples": 1212,
+    "training_samples": 969,
+    "testing_samples": 243,
+    "accuracy": 0.6996,
+    "precision": 0.4265,
+    "recall": 0.4603,
+    "f1_score": 0.4427,
+    "roc_auc": 0.6261,
+    "confusion_matrix": [
+      [
+        141,
+        39
+      ],
+      [
+        34,
+        29
+      ]
+    ]
+  },
+  "note": "evaluation_all_rows correspond au modèle livré. Elle est optimiste : des lignes identiques figurent dans l'entraînement et dans le test."
+}

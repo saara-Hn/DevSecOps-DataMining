@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit DevSecOps</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#17212b;--mute:#5a6875;--line:#d8dfe6;--accent:#1f5fa8;
+--pass:#1d7a46;--review:#9a6200;--block:#b3261e;--none:#55606b}
+@media(prefers-color-scheme:dark){:root{--bg:#12181e;--card:#1b232b;--ink:#e7edf2;--mute:#9fadb9;--line:#33404b;--accent:#78b0ee;
+--pass:#5fc98c;--review:#e8b04f;--block:#f2827a;--none:#a5b0ba}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;margin:0}h2{font-size:16px;margin:0 0 12px}
+.sub{color:var(--mute);margin:4px 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;padding:7px 14px;cursor:pointer}
+button[aria-selected=true]{border-color:var(--accent);color:var(--accent);font-weight:600}
+button.go{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600;margin-top:12px}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+textarea,input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px}
+textarea{font:13px/1.5 Consolas,monospace;min-height:210px;resize:vertical}
+.hint{color:var(--mute);font-size:13px;margin:8px 0 0}
+.verdict{border-left:6px solid var(--v)}.verdict strong{font-size:28px;color:var(--v);display:block}
+.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:16px}
+.agents .card{margin:0}.big{font-size:26px;font-weight:600}
+.agents p{margin:2px 0;color:var(--mute)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+code{font-family:Consolas,monospace;font-size:13px}
+.error{color:var(--block);margin:12px 0 0}ul{margin:0;padding-left:20px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Audit automatisé de vulnérabilités logicielles</h1>
+<p class="sub">Random Forest, Transformer et arbre de décision pour le code C/C++</p>
+
+<section class="card">
+  <div class="tabs" role="tablist">
+    <button role="tab" data-mode="code" aria-selected="true">Coller du code</button>
+    <button role="tab" data-mode="demo" aria-selected="false">Dépôt de démonstration</button>
+    <button role="tab" data-mode="path" aria-selected="false">Dossier local</button>
+  </div>
+  <div data-panel="code">
+    <label for="code">Fonctions C/C++ complètes</label>
+    <textarea id="code" spellcheck="false">void copy_data(char *src) {
+    char dest[5];
+    strcpy(dest, src);
+}</textarea>
+  </div>
+  <div data-panel="demo" hidden><label for="demo">Dépôt</label><select id="demo"></select></div>
+  <div data-panel="path" hidden><label for="path">Chemin du dossier</label><input id="path" placeholder="C:\projets\mon-depot"></div>
+  <button class="go" id="go">Lancer l'audit</button>
+  <p class="error" id="error" role="alert" hidden></p>
+</section>
+
+<div id="out" aria-live="polite" hidden>
+  <section class="card verdict" id="verdict"><strong id="decision"></strong><span id="reason"></span><ul id="warnings"></ul></section>
+  <div class="agents">
+    <section class="card"><h2>Agent 1 : Qualité</h2><div class="big" id="q"></div><div id="qd"></div></section>
+    <section class="card"><h2>Agent 2 : Sécurité</h2><div class="big" id="s"></div><div id="sd"></div></section>
+    <section class="card"><h2>Agent 3 : Décision</h2><div class="big" id="d"></div><div id="dd"></div></section>
+  </div>
+  <section class="card"><h2>Fonctions analysées</h2><div class="scroll"><table><thead><tr>
+    <th>Fonction</th><th>Emplacement</th><th class="n">Complexité</th><th class="n">Défaut</th><th class="n">Vulnérabilité</th><th class="n">Risque</th><th>Verdict</th>
+  </tr></thead><tbody id="rows"></tbody></table></div></section>
+  <section class="card"><h2>Règles suivies par l'arbre</h2><ul id="rules"></ul></section>
+  <p class="hint">Les probabilités sont des estimations de modèles. Elles orientent une revue de code et ne la remplacent pas.</p>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const color = {PASS:'--pass', REVIEW:'--review', BLOCK:'--block', NOT_READY:'--none'};
+const label = {PASS:'PASS', REVIEW:'REVIEW', BLOCK:'BLOCK', NOT_READY:'NOT READY'};
+const pct = v => v === null ? 'n/d' : (v * 100).toFixed(1) + ' %';
+let mode = 'code';
+
+// textContent partout : le code audité n'est jamais interprété comme du HTML.
+function fill(node, tag, items) {
+  node.replaceChildren(...items.map(t => { const e = document.createElement(tag); e.textContent = t; return e; }));
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== mode);
+});
+fetch('/api/demos').then(r => r.json()).then(j => fill($('demo'), 'option', j.demos));
+
+function show(r) {
+  const {quality: q, security: s, decision: d} = r.agents;
+  $('verdict').style.setProperty('--v', `var(${color[d.decision]})`);
+  $('decision').textContent = label[d.decision];
+  $('reason').textContent = `${d.reason} (code de sortie ${r.exit_code})`;
+  fill($('warnings'), 'li', [...d.warnings, ...s.errors.map(e => `${e.file} : ${e.error}`)]);
+  $('q').textContent = pct(q.defect_probability);
+  fill($('qd'), 'p', ['Défaut maximal, Random Forest',
+    `${q.metrics.defect_prone_functions} / ${q.metrics.functions_analyzed} fonction(s) à risque`,
+    `Complexité moyenne : ${q.metrics.average_cyclomatic_complexity}`]);
+  $('s').textContent = pct(s.vulnerability_probability);
+  fill($('sd'), 'p', ['Vulnérabilité maximale, CodeBERT',
+    `${s.metrics.vulnerable_functions} / ${s.metrics.functions_analyzed} fonction(s) suspecte(s)`,
+    `Fichiers hors périmètre : ${s.metrics.unsupported_files}`]);
+  $('d').textContent = pct(d.risk_probability);
+  fill($('dd'), 'p', ['Fonction décisive, arbre de décision', d.deciding_function ? `${d.deciding_function.function}, ${d.deciding_function.file}:${d.deciding_function.start_line}` : 'Analyse incomplète']);
+  fill($('rules'), 'li', d.rules.length ? d.rules : ['Aucune règle appliquée.']);
+
+  const sec = new Map(s.functions.map(f => [f.file + ':' + f.start_line, f]));
+  const dec = new Map(d.functions.map(f => [f.file + ':' + f.start_line, f]));
+  const rows = q.functions.map(f => ({...f, ...sec.get(f.file + ':' + f.start_line), ...dec.get(f.file + ':' + f.start_line)}))
+    .sort((a, b) => b.vulnerability_probability - a.vulnerability_probability);
+  $('rows').replaceChildren(...rows.map(f => {
+    const tr = document.createElement('tr');
+    [f.function, `${f.file}:${f.start_line}`, f.cyclomatic_complexity,
+     pct(f.defect_probability), pct(f.vulnerability_probability), pct(f.risk_probability ?? null), f.decision || 'n/d']
+      .forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i > 1 && i < 6) td.className = 'n'; tr.append(td); });
+    return tr;
+  }));
+  $('out').hidden = false;
+}
+
+$('go').onclick = async () => {
+  const button = $('go');
+  button.disabled = true; button.textContent = 'Analyse en cours...';
+  $('error').hidden = true; $('out').hidden = true;
+  try {
+    const response = await fetch('/api/analyze', {method: 'POST',
+      headers: {'Content-Type': 'application/json'}, body: JSON.stringify({mode, value: $(mode).value})});
+    const json = await response.json();
+    if (!response.ok) throw new Error(json.error);
+    show(json);
+  } catch (e) {
+    $('error').textContent = e.message; $('error').hidden = false;
+  } finally {
+    button.disabled = false; button.textContent = "Lancer l'audit";
+  }
+};
+</script>
+</body>
+</html>
